@@ -26,7 +26,11 @@
       "HDFS",
       "Apache Airflow",
       "Pandas",
-      "NumPy"
+      "NumPy",
+      "dbt",
+      "Dagster",
+      "Apache Iceberg",
+      "DuckDB"
     ],
     "devops": [
       "Docker",
@@ -38,6 +42,56 @@
     ]
   },
   "projects": [
+    {
+      "id": 5,
+      "title": "VBdata.io - Volleyball Data Platform",
+      "description": "End-to-end data platform for Polish volleyball (PlusLiga, TAURON 1. Liga and the women's TAURON Liga Kobiet): a polite crawler collects every match, team and player page into an Apache Iceberg lakehouse, dbt models it into a tested star schema with cross-league identity, Dagster keeps every layer fresh nightly, and BI dashboards are rebuilt automatically. Built as an ELT medallion architecture, local first and cloud next.",
+      "category": "data",
+      "technologies": "Python, dbt, Dagster, Apache Iceberg, DuckDB, PyIceberg, Pydantic, Evidence, Docker, Coolify, GitHub Actions, uv, Ruff, mypy, pytest",
+      "group": "personal",
+      "status": "deployed",
+      "link": "https://github.com/m2gnvm/vb_data_io",
+      "live_url": "https://vbdata.kamilstankowski.pl",
+      "image": "/static/images/vbdata.svg",
+      "sections": [
+        {
+          "title": "Problem & Context",
+          "text": "Volleyball statistics are spread across league websites, with different IDs per site, sponsor names that change every season, corrections published days after a match, and clubs that move between leagues. The goal: one reliable, explainable dataset and analytics on top of it, built with production data-engineering practices."
+        },
+        {
+          "title": "Architecture",
+          "items": [
+            "Extract: strict, tested HTML parsers and a polite crawler (1 request/s per site, refresh window for corrections).",
+            "Bronze: immutable raw snapshots plus append-only Apache Iceberg tables keeping every page version (full audit trail in SQL).",
+            "Silver (dbt): canonical IDs, incremental models, mid-season transfers resolved from dated career stints.",
+            "Gold (dbt): star schema with SCD2 history, standings, team form without data leakage, team and player marts.",
+            "Serving: Evidence BI-as-code dashboards, rebuilt and published atomically after every data update."
+          ]
+        },
+        {
+          "title": "Identity Across Leagues",
+          "items": [
+            "Deterministic canonical IDs per source; merges are explicit overrides, never silent.",
+            "Players matched automatically by normalised name and birth date, within one gender only.",
+            "Clubs merged by reviewed rows (with notes), helped by a candidates model; a guard test forbids one club in two leagues in a season.",
+            "Example: GKS Katowice keeps one identity through relegation to 1. Liga, the title there, and promotion back."
+          ]
+        },
+        {
+          "title": "Orchestration & Data Quality",
+          "items": [
+            "Dagster software-defined assets: season partitions (backfill = pick partitions), declarative automation, one asset per dbt model.",
+            "Every dbt test plus freshness, row-count and null-rate checks shown on the assets; failures alert via a webhook.",
+            "Event-driven runs plus a nightly reconcile; incremental models reprocess automatically when identity overrides change.",
+            "About 140 pytest tests (offline end-to-end pipeline on fake league sites) and ~215 dbt nodes in CI."
+          ]
+        },
+        {
+          "title": "Deployment",
+          "text": "Runs on a small VPS with Coolify: Docker Compose with Dagster, Postgres and an nginx gateway, memory-limited for a shared 4 GB server. The live instance is private because league data may not be republished; access on request. Architecture decisions are documented as ADRs in the repository."
+        }
+      ]
+    },
     {
       "id": 1,
       "title": "GTFS Transit Delay Prediction",

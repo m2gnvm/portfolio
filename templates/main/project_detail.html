@@ -88,6 +88,19 @@
                             {{ project.description }}
                         </p>
 
+                        {% for section in project.sections %}
+                        <!-- Sections from portfolio_data.json (any project) -->
+                        <div class="mt-4">
+                            <h4 class="fw-bold mb-2">{{ section.title }}</h4>
+                            {% if section.text %}<p class="text-muted">{{ section.text }}</p>{% endif %}
+                            {% if section.items %}
+                            <ul class="text-muted">
+                                {% for item in section.items %}<li>{{ item }}</li>{% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+
                         {% if project.id == 4 %}
                         <!-- Custom layout for Elemental Circle Game Backend -->
                         <div class="mt-4">
